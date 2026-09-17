@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: forgeops
+      POSTGRES_USER: forgeops
+      POSTGRES_PASSWORD: local_only_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - forgeops-postgres-data:/var/lib/postgresql
+
+volumes:
+  forgeops-postgres-data:
