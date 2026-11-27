@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.example.demo.servicecatalog.ServiceApplicationServiceTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.774 s -- in com.example.demo.servicecatalog.ServiceApplicationServiceTests
