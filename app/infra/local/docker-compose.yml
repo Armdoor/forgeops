@@ -10,5 +10,47 @@ services:
     volumes:
       - forgeops-postgres-data:/var/lib/postgresql
 
+  shoplab-payment:
+    build:
+      context: ../../shoplab/payment-service
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      PORT: 8083
+      SERVICE_NAME: shoplab-payment-service
+      ENVIRONMENT: local
+      VERSION: local
+    ports:
+      - "8083:8083"
+
+  shoplab-order:
+    build:
+      context: ../../shoplab/order-service
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      PORT: 8082
+      SHOPLAB_PAYMENT_URL: http://shoplab-payment:8083
+      SERVICE_NAME: shoplab-order-service
+      ENVIRONMENT: local
+      VERSION: local
+    ports:
+      - "8082:8082"
+    depends_on:
+      - shoplab-payment
+
+  shoplab-gateway:
+    build:
+      context: ../../shoplab/gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      PORT: 8081
+      SHOPLAB_ORDER_URL: http://shoplab-order:8082
+      SERVICE_NAME: shoplab-gateway
+      ENVIRONMENT: local
+      VERSION: local
+    ports:
+      - "8081:8081"
+    depends_on:
+      - shoplab-order
+
 volumes:
   forgeops-postgres-data:
