@@ -9,3 +9,8 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+
+forgeops:
+  security:
+    jwt-secret: ${JWT_SECRET:development-only-secret-change-before-production-minimum-32-bytes}
+    jwt-expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}

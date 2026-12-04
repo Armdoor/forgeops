@@ -1,8 +1,12 @@
 package com.example.demo.servicecatalog.persistence;
 
+import com.example.demo.tenancy.OrganizationEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -36,6 +40,10 @@ public class ServiceEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "organization_id", nullable = false)
+    private OrganizationEntity organization;
+
     protected ServiceEntity() {
     }
 
@@ -46,6 +54,22 @@ public class ServiceEntity {
             String environment,
             String status
     ) {
+        this.name = name;
+        this.slug = slug;
+        this.description = description;
+        this.environment = environment;
+        this.status = status;
+    }
+
+    public ServiceEntity(
+            OrganizationEntity organization,
+            String name,
+            String slug,
+            String description,
+            String environment,
+            String status
+    ) {
+        this.organization = organization;
         this.name = name;
         this.slug = slug;
         this.description = description;

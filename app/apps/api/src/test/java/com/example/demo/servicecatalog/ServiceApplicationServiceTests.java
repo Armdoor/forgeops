@@ -6,6 +6,8 @@ import com.example.demo.servicecatalog.application.ServiceApplicationService;
 import com.example.demo.servicecatalog.application.ServiceNotFoundException;
 import com.example.demo.servicecatalog.persistence.ServiceEntity;
 import com.example.demo.servicecatalog.persistence.ServiceRepository;
+import com.example.demo.tenancy.OrganizationEntity;
+import com.example.demo.tenancy.OrganizationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,11 +30,14 @@ class ServiceApplicationServiceTests {
     @Mock
     private ServiceRepository serviceRepository;
 
+    @Mock
+    private OrganizationRepository organizationRepository;
+
     private ServiceApplicationService service;
 
     @BeforeEach
     void setUp() {
-        service = new ServiceApplicationService(serviceRepository);
+        service = new ServiceApplicationService(serviceRepository, organizationRepository);
     }
 
     @Test
@@ -44,7 +49,14 @@ class ServiceApplicationServiceTests {
                 "production",
                 "active"
         );
+        UUID organizationId = UUID.randomUUID();
+        OrganizationEntity organization = new OrganizationEntity(
+                organizationId,
+                "Payments Org",
+                "payments-org"
+        );
         ServiceEntity saved = new ServiceEntity(
+                organization,
                 "Payments API",
                 "payments-api",
                 "Handles payments",
@@ -52,9 +64,11 @@ class ServiceApplicationServiceTests {
                 "active"
         );
 
+        when(organizationRepository.findById(organizationId))
+                .thenReturn(Optional.of(organization));
         when(serviceRepository.save(any(ServiceEntity.class))).thenReturn(saved);
 
-        ServiceResponse response = service.create(request);
+        ServiceResponse response = service.create(request, organizationId);
 
         assertThat(response.name()).isEqualTo("Payments API");
         assertThat(response.slug()).isEqualTo("payments-api");
@@ -70,9 +84,11 @@ class ServiceApplicationServiceTests {
                 "staging",
                 "active"
         );
-        when(serviceRepository.findAll()).thenReturn(List.of(entity));
+        UUID organizationId = UUID.randomUUID();
+        when(serviceRepository.findByOrganization_Id(organizationId))
+                .thenReturn(List.of(entity));
 
-        List<ServiceResponse> responses = service.findAll();
+        List<ServiceResponse> responses = service.findAll(organizationId);
 
         assertThat(responses).hasSize(1);
         assertThat(responses.getFirst().name()).isEqualTo("Checkout");
@@ -81,10 +97,28 @@ class ServiceApplicationServiceTests {
     @Test
     void throwsWhenServiceDoesNotExist() {
         UUID id = UUID.randomUUID();
-        when(serviceRepository.findById(id)).thenReturn(Optional.empty());
+        UUID organizationId = UUID.randomUUID();
+        when(serviceRepository.findByIdAndOrganization_Id(id, organizationId))
+                .thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.findById(id))
+        assertThatThrownBy(() -> service.findById(id, organizationId))
                 .isInstanceOf(ServiceNotFoundException.class)
                 .hasMessageContaining(id.toString());
+    }
+
+    @Test
+    void deniesLookupAcrossOrganizations() {
+        UUID id = UUID.randomUUID();
+        UUID organizationA = UUID.randomUUID();
+        UUID organizationB = UUID.randomUUID();
+
+        when(serviceRepository.findByIdAndOrganization_Id(id, organizationB))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findById(id, organizationB))
+                .isInstanceOf(ServiceNotFoundException.class);
+
+        verify(serviceRepository).findByIdAndOrganization_Id(id, organizationB);
+        assertThat(organizationA).isNotEqualTo(organizationB);
     }
 }

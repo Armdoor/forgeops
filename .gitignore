@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Java / Maven
+**/target/
+
+# Next.js
+**/.next/
+**/node_modules/
+
+# Local environment files
+**/.env.local
+**/.env.*.local

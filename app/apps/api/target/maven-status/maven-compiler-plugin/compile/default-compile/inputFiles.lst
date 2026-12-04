@@ -1,4 +1,9 @@
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/DemoApplication.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/security/AuthController.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/security/JwtAuthenticationFilter.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/security/JwtPrincipal.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/security/JwtService.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/security/SecurityConfig.java
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/servicecatalog/api/CreateServiceRequest.java
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/servicecatalog/api/ServiceController.java
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/servicecatalog/api/ServiceResponse.java
@@ -9,3 +14,10 @@
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/servicecatalog/persistence/ServiceRepository.java
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/shared/GlobalExceptionHandler.java
 /Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/shared/WebConfig.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/MembershipEntity.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/MembershipRepository.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/MembershipRole.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/OrganizationEntity.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/OrganizationRepository.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/UserEntity.java
+/Users/armdoor/Desktop/forgeOps/app/apps/api/src/main/java/com/example/demo/tenancy/UserRepository.java

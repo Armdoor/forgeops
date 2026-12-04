@@ -2,6 +2,8 @@ package com.example.demo.servicecatalog;
 
 import com.example.demo.servicecatalog.persistence.ServiceEntity;
 import com.example.demo.servicecatalog.persistence.ServiceRepository;
+import com.example.demo.tenancy.OrganizationEntity;
+import com.example.demo.tenancy.OrganizationRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,9 @@ class ServiceRepositoryTests {
     @Autowired
     private ServiceRepository serviceRepository;
 
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
     private UUID savedId;
 
     @AfterEach
@@ -28,7 +33,12 @@ class ServiceRepositoryTests {
 
     @Test
     void persistsAndReadsService() {
+        OrganizationEntity organization = organizationRepository
+                .findBySlugIgnoreCase("development")
+                .orElseThrow();
+
         ServiceEntity entity = new ServiceEntity(
+                organization,
                 "Test Checkout",
                 "test-checkout-" + UUID.randomUUID(),
                 "Repository test",

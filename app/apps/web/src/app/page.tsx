@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { signOut } from "@/lib/api/auth";
 import {
   ApiError,
   createService,
@@ -25,6 +26,19 @@ export default function Home() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    typeof window !== "undefined" && Boolean(window.localStorage.getItem("forgeops_token")),
+  );
+  const [organizationSlug] = useState<string | null>(() =>
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("forgeops_organization_slug")
+      : null,
+  );
+  const [role] = useState<string | null>(() =>
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("forgeops_role")
+      : null,
+  );
 
   async function loadServices() {
     setLoading(true);
@@ -44,16 +58,11 @@ export default function Home() {
   }
 
   useEffect(() => {
-    getServices()
-      .then(setServices)
-      .catch((cause: unknown) => {
-        setError(
-          cause instanceof ApiError
-            ? cause.message
-            : "Could not load services.",
-        );
-      })
-      .finally(() => setLoading(false));
+    const token = window.localStorage.getItem("forgeops_token");
+
+    if (token) {
+      void Promise.resolve().then(() => loadServices());
+    }
   }, []);
 
   function updateForm(
@@ -103,6 +112,25 @@ export default function Home() {
     }
   }
 
+  if (!isAuthenticated) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-lg items-center px-6">
+        <div className="w-full rounded-xl border border-zinc-200 p-8 text-center">
+          <h1 className="text-3xl font-semibold">Sign in required</h1>
+          <p className="mt-3 text-zinc-600">
+            Sign in with a ForgeOps user and organization membership.
+          </p>
+          <Link
+            href="/login"
+            className="mt-6 inline-block rounded-md bg-black px-5 py-2 font-medium text-white"
+          >
+            Sign in
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
       <header className="mb-10">
@@ -114,6 +142,20 @@ export default function Home() {
         </h1>
         <p className="mt-2 text-zinc-600">
           Register and inspect the services monitored by ForgeOps.
+        </p>
+        <p className="mt-3 text-sm text-zinc-500">
+          Organization: {organizationSlug} · Role: {role}
+          {" "}
+          <button
+            type="button"
+            onClick={() => {
+              signOut();
+              setIsAuthenticated(false);
+            }}
+            className="underline"
+          >
+            Sign out
+          </button>
         </p>
       </header>
 
@@ -191,10 +233,14 @@ export default function Home() {
 
             <button
               type="submit"
-              disabled={creating}
+              disabled={creating || role === "VIEWER"}
               className="w-full rounded-md bg-black px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {creating ? "Creating..." : "Create service"}
+              {role === "VIEWER"
+                ? "Viewer cannot create services"
+                : creating
+                  ? "Creating..."
+                  : "Create service"}
             </button>
           </div>
         </form>

@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.example.demo.servicecatalog.ServiceRepositoryTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.320 s -- in com.example.demo.servicecatalog.ServiceRepositoryTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.842 s -- in com.example.demo.servicecatalog.ServiceRepositoryTests

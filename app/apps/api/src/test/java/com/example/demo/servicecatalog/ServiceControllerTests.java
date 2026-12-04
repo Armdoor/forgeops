@@ -6,6 +6,7 @@ import com.example.demo.servicecatalog.api.ServiceResponse;
 import com.example.demo.servicecatalog.application.ServiceApplicationService;
 import com.example.demo.servicecatalog.application.ServiceNotFoundException;
 import com.example.demo.shared.GlobalExceptionHandler;
+import com.example.demo.security.JwtPrincipal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -50,9 +52,17 @@ class ServiceControllerTests {
                 Instant.now(),
                 Instant.now()
         );
-        when(service.create(any(CreateServiceRequest.class))).thenReturn(response);
+        UUID organizationId = UUID.randomUUID();
+        JwtPrincipal principal = new JwtPrincipal(
+                UUID.randomUUID(),
+                organizationId,
+                "dev@forgeops.local",
+                "OWNER"
+        );
+        when(service.create(any(CreateServiceRequest.class), eq(organizationId))).thenReturn(response);
 
         mockMvc.perform(post("/api/services")
+                        .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -84,9 +94,18 @@ class ServiceControllerTests {
     @Test
     void returns404ForUnknownService() throws Exception {
         UUID id = UUID.randomUUID();
-        when(service.findById(id)).thenThrow(new ServiceNotFoundException(id));
+        UUID organizationId = UUID.randomUUID();
+        JwtPrincipal principal = new JwtPrincipal(
+                UUID.randomUUID(),
+                organizationId,
+                "dev@forgeops.local",
+                "OWNER"
+        );
+        when(service.findById(id, organizationId))
+                .thenThrow(new ServiceNotFoundException(id));
 
-        mockMvc.perform(get("/api/services/{id}", id))
+        mockMvc.perform(get("/api/services/{id}", id)
+                        .principal(principal))
                 .andExpect(status().isNotFound());
     }
 }
