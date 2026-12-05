@@ -8,9 +8,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.client.RestClient;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 public class CheckoutController {
@@ -24,11 +26,19 @@ public class CheckoutController {
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<?> checkout(@RequestBody(required = false) Map<String, Object> request) {
+    public ResponseEntity<?> checkout(
+            @RequestBody(required = false) Map<String, Object> request,
+            @RequestHeader(name = "X-Correlation-ID", required = false) String correlationId
+    ) {
         try {
+            if (correlationId == null || correlationId.isBlank()) {
+                correlationId = UUID.randomUUID().toString();
+            }
+
             Map<String, Object> body = request == null ? Map.of() : request;
             Map<String, Object> result = restClient.post()
                     .uri("/orders")
+                    .header("X-Correlation-ID", correlationId)
                     .body(body)
                     .retrieve()
                     .body(Map.class);

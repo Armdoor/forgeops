@@ -8,6 +8,7 @@
 **/.next/
 **/node_modules/
 
-# Local environment files
+# Local environment and runtime logs
 **/.env.local
 **/.env.*.local
+**/logs/

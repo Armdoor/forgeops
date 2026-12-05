@@ -9,6 +9,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.client.RestClient;
 
 import java.util.Map;
@@ -33,8 +34,15 @@ public class OrderController {
     }
 
     @PostMapping("/orders")
-    public ResponseEntity<?> createOrder(@RequestBody(required = false) Map<String, Object> request)
+    public ResponseEntity<?> createOrder(
+            @RequestBody(required = false) Map<String, Object> request,
+            @RequestHeader(name = "X-Correlation-ID", required = false) String correlationId
+    )
             throws InterruptedException {
+        if (correlationId == null || correlationId.isBlank()) {
+            correlationId = UUID.randomUUID().toString();
+        }
+
         int latency = latencyMillis.get();
         if (latency > 0) {
             log.warn("order latency fault active: {} ms", latency);
@@ -53,6 +61,7 @@ public class OrderController {
         try {
             Map<String, Object> payment = restClient.post()
                     .uri("/payments")
+                    .header("X-Correlation-ID", correlationId)
                     .body(paymentRequest)
                     .retrieve()
                     .body(Map.class);
