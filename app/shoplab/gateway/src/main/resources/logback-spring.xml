@@ -3,7 +3,7 @@
   <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
   <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
     <encoder>
-      <pattern>{&quot;timestamp&quot;:&quot;%d{ISO8601}&quot;,&quot;level&quot;:&quot;%level&quot;,&quot;service&quot;:&quot;%mdc{serviceName:-shoplab-gateway}&quot;,&quot;environment&quot;:&quot;%mdc{environment:-local}&quot;,&quot;correlationId&quot;:&quot;%mdc{correlationId:-}&quot;,&quot;route&quot;:&quot;%mdc{route:-}&quot;,&quot;logger&quot;:&quot;%logger&quot;,&quot;message&quot;:&quot;%replace(%m){'\&quot;','\\&quot;'}&quot;}%n</pattern>
+      <pattern>{&quot;timestamp&quot;:&quot;%d{ISO8601}&quot;,&quot;level&quot;:&quot;%level&quot;,&quot;service&quot;:&quot;%mdc{serviceName:-shoplab-gateway}&quot;,&quot;environment&quot;:&quot;%mdc{environment:-local}&quot;,&quot;correlationId&quot;:&quot;%mdc{correlationId:-}&quot;,&quot;traceId&quot;:&quot;%mdc{trace_id:-}&quot;,&quot;spanId&quot;:&quot;%mdc{span_id:-}&quot;,&quot;route&quot;:&quot;%mdc{route:-}&quot;,&quot;logger&quot;:&quot;%logger&quot;,&quot;message&quot;:&quot;%replace(%m){'\&quot;','\\&quot;'}&quot;}%n</pattern>
     </encoder>
   </appender>
   <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -14,7 +14,7 @@
       <maxHistory>7</maxHistory>
     </rollingPolicy>
     <encoder>
-      <pattern>{&quot;timestamp&quot;:&quot;%d{ISO8601}&quot;,&quot;level&quot;:&quot;%level&quot;,&quot;service&quot;:&quot;%mdc{serviceName:-shoplab-gateway}&quot;,&quot;environment&quot;:&quot;%mdc{environment:-local}&quot;,&quot;correlationId&quot;:&quot;%mdc{correlationId:-}&quot;,&quot;route&quot;:&quot;%mdc{route:-}&quot;,&quot;logger&quot;:&quot;%logger&quot;,&quot;message&quot;:&quot;%replace(%m){'\&quot;','\\&quot;'}&quot;}%n</pattern>
+      <pattern>{&quot;timestamp&quot;:&quot;%d{ISO8601}&quot;,&quot;level&quot;:&quot;%level&quot;,&quot;service&quot;:&quot;%mdc{serviceName:-shoplab-gateway}&quot;,&quot;environment&quot;:&quot;%mdc{environment:-local}&quot;,&quot;correlationId&quot;:&quot;%mdc{correlationId:-}&quot;,&quot;traceId&quot;:&quot;%mdc{trace_id:-}&quot;,&quot;spanId&quot;:&quot;%mdc{span_id:-}&quot;,&quot;route&quot;:&quot;%mdc{route:-}&quot;,&quot;logger&quot;:&quot;%logger&quot;,&quot;message&quot;:&quot;%replace(%m){'\&quot;','\\&quot;'}&quot;}%n</pattern>
     </encoder>
   </appender>
   <root level="INFO"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/></root>

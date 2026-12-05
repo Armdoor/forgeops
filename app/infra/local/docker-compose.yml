@@ -19,6 +19,11 @@ services:
       SERVICE_NAME: shoplab-payment-service
       ENVIRONMENT: local
       VERSION: local
+      OTEL_SERVICE_NAME: shoplab-payment-service
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_RESOURCE_ATTRIBUTES: service.name=shoplab-payment-service,deployment.environment=local
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
     ports:
       - "8083:8083"
 
@@ -32,6 +37,11 @@ services:
       SERVICE_NAME: shoplab-order-service
       ENVIRONMENT: local
       VERSION: local
+      OTEL_SERVICE_NAME: shoplab-order-service
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_RESOURCE_ATTRIBUTES: service.name=shoplab-order-service,deployment.environment=local
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
     ports:
       - "8082:8082"
     depends_on:
@@ -47,6 +57,11 @@ services:
       SERVICE_NAME: shoplab-gateway
       ENVIRONMENT: local
       VERSION: local
+      OTEL_SERVICE_NAME: shoplab-gateway
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_RESOURCE_ATTRIBUTES: service.name=shoplab-gateway,deployment.environment=local
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
     ports:
       - "8081:8081"
     depends_on:
@@ -61,6 +76,28 @@ services:
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    command:
+      - -config.file=/etc/tempo/tempo-config.yml
+    volumes:
+      - ../observability/tempo/tempo-config.yml:/etc/tempo/tempo-config.yml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.135.0
+    command:
+      - --config=/etc/otelcol/otel-collector-config.yml
+    volumes:
+      - ../observability/otel-collector/otel-collector-config.yml:/etc/otelcol/otel-collector-config.yml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - tempo
 
   loki:
     image: grafana/loki:3.5.5
@@ -105,3 +142,4 @@ volumes:
   prometheus-data:
   loki-data:
   grafana-data:
+  tempo-data:
